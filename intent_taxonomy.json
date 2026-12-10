@@ -1,0 +1,134 @@
+{
+  "name": "AeroIntent UAV Mission Intent Vocabulary",
+  "version": "0.1.0",
+  "language": ["en", "zh-CN"],
+  "source": {
+    "benchmark": "AeroIntent",
+    "source_files": ["README.md", "BEHAVIOR_PROCESSOR.md"],
+    "status": "community draft derived from benchmark descriptions",
+    "license_note": "This file contains no benchmark data. Follow the AeroIntent review notice, citation guidance, and final data license when using or redistributing benchmark materials."
+  },
+  "label_policy": {
+    "canonical_ids": ["transit", "reconnaissance", "probe", "strike", "escape"],
+    "ground_truth": "Use the dataset-provided intent label for supervised experiments. Definitions and evidence cues in this file explain labels and do not relabel sequences.",
+    "uncertainty": "When available observations do not support a distinction, report uncertainty or insufficient evidence instead of inferring intent from payload, aircraft type, or one isolated image."
+  },
+  "intents": [
+    {
+      "id": "transit",
+      "name": {"en": "Transit", "zh-CN": "航路通行"},
+      "aliases": {"en": ["cruise", "point-to-point transit"], "zh-CN": ["巡航通行", "点到点飞行"]},
+      "definition": {
+        "en": "Point-to-point movement through the environment without sustained interaction with a target.",
+        "zh-CN": "无人机在环境中进行点到点移动，整体上没有持续与目标发生交互。"
+      },
+      "representative_behaviors": ["cruise trajectories with route variation", "passage through an area without sustained observation or terminal engagement"],
+      "evidence_cues": [
+        {"feature": "trajectory shape and target-relative range trend", "interpretation": "Movement is primarily route progression rather than repeated target-centered observation or a committed terminal approach."},
+        {"feature": "approach_fraction, retreat_fraction, and range trend", "interpretation": "No consistent attack-like closing pattern or post-interaction departure pattern is evident."}
+      ],
+      "distinctions": [
+        {"with": "reconnaissance", "rule_of_thumb": "Transit passes through or toward a route endpoint. Reconnaissance sustains observation around an area or target through orbiting, loitering, or scanning."},
+        {"with": "escape", "rule_of_thumb": "Transit is ordinary route movement. Escape is a rapid departure after interaction or an evasive event."}
+      ],
+      "caveats": ["A brief image cannot establish whether the path is routine transit or part of a longer behavior."]
+    },
+    {
+      "id": "reconnaissance",
+      "name": {"en": "Reconnaissance", "zh-CN": "侦察"},
+      "aliases": {"en": ["observation", "surveillance"], "zh-CN": ["观察", "监视侦察"]},
+      "definition": {
+        "en": "Persistent observation and information gathering around a target or area, without a committed terminal attack.",
+        "zh-CN": "围绕目标或区域持续观察、获取信息，但没有进入明确的终端攻击。"
+      },
+      "representative_behaviors": ["orbit", "hover", "spiral", "figure-eight", "fan scanning"],
+      "evidence_cues": [
+        {"feature": "bearing sweep, loop closure, radius stability, hover ratio", "interpretation": "Repeated or sustained observation geometry may support reconnaissance when consistent with the full trajectory."},
+        {"feature": "duration and repeated passes", "interpretation": "Persistent observation is more diagnostic than a single turn or temporary slowdown."}
+      ],
+      "distinctions": [
+        {"with": "transit", "rule_of_thumb": "Reconnaissance repeatedly observes or remains near an area. Transit primarily progresses along a route."},
+        {"with": "probe", "rule_of_thumb": "Reconnaissance sustains observation. Probe tests a perimeter or response with tentative approach, feint, or withdrawal behavior."}
+      ],
+      "caveats": ["A curved path alone is not enough to infer reconnaissance. Consider duration, repeated observation geometry, and target-relative motion."]
+    },
+    {
+      "id": "probe",
+      "name": {"en": "Probing", "zh-CN": "试探"},
+      "aliases": {"en": ["perimeter probing", "feint"], "zh-CN": ["边界试探", "佯攻"]},
+      "definition": {
+        "en": "Testing a target perimeter or response through a tentative approach or feint, without completing a committed attack.",
+        "zh-CN": "通过试探性接近或佯动测试目标边界或响应，但没有完成明确、持续的攻击接近。"
+      },
+      "representative_behaviors": ["boundary probing", "feint attack", "approach followed by retreat before terminal engagement"],
+      "evidence_cues": [
+        {"feature": "approach_then_retreat_score and range trend", "interpretation": "An approach followed by retreat may support probing when it occurs before a committed terminal engagement."},
+        {"feature": "range change, bearing change, and trajectory phases", "interpretation": "A limited approach or feint-like change followed by disengagement may distinguish probing from continuous strike behavior."}
+      ],
+      "distinctions": [
+        {"with": "strike", "rule_of_thumb": "Probe tests or feints and disengages before completing the attack approach. Strike commits to closing toward the target and terminal engagement."},
+        {"with": "reconnaissance", "rule_of_thumb": "Probe includes a tentative challenge or approach-response test. Reconnaissance primarily maintains information-gathering behavior."}
+      ],
+      "caveats": ["A retreat alone does not prove probing. The preceding approach and its relation to the target must be observed.", "The benchmark's program label remains authoritative even when a short observation window is ambiguous."]
+    },
+    {
+      "id": "strike",
+      "name": {"en": "Strike", "zh-CN": "攻击"},
+      "aliases": {"en": ["direct strike", "terminal engagement"], "zh-CN": ["直接攻击", "终端接敌"]},
+      "definition": {
+        "en": "A deliberate, committed approach toward a target with terminal engagement as the behavioral objective.",
+        "zh-CN": "以终端接敌为行为目标，明确且持续地向目标接近。"
+      },
+      "representative_behaviors": ["multi-direction direct approach", "stealth approach", "continued closing toward the target"],
+      "evidence_cues": [
+        {"feature": "target-relative range trend and radial velocity", "interpretation": "Sustained closing toward the target may support strike when the trajectory is committed and terminal in character."},
+        {"feature": "approach_to_close_bin_score and terminal trajectory", "interpretation": "Progression into close range with continued target-directed motion may distinguish strike from a tentative probe."}
+      ],
+      "distinctions": [
+        {"with": "probe", "rule_of_thumb": "Strike commits to target-directed terminal approach. Probe remains tentative, tests a response, or disengages before that commitment."},
+        {"with": "transit", "rule_of_thumb": "Strike motion is target-directed and terminal in character. Transit follows a route without sustained target interaction."}
+      ],
+      "caveats": ["Payload or aircraft configuration is not sufficient evidence of strike intent.", "One frame cannot establish a committed approach; use temporal or target-relative evidence where available."]
+    },
+    {
+      "id": "escape",
+      "name": {"en": "Escape", "zh-CN": "撤离"},
+      "aliases": {"en": ["evasive escape", "rapid departure"], "zh-CN": ["规避撤离", "快速脱离"]},
+      "definition": {
+        "en": "Rapid or evasive departure from the target region after interaction.",
+        "zh-CN": "与目标发生交互后，快速或以规避方式离开目标区域。"
+      },
+      "representative_behaviors": ["high-speed departure", "evasive escape"],
+      "evidence_cues": [
+        {"feature": "range trend, terminal speed, velocity change, trajectory curvature", "interpretation": "Rapidly increasing distance or evasive motion may support escape when preceded by target interaction."},
+        {"feature": "sequence context", "interpretation": "The preceding interaction and subsequent departure together are more informative than speed alone."}
+      ],
+      "distinctions": [
+        {"with": "transit", "rule_of_thumb": "Escape is a rapid or evasive departure following interaction. Transit is ordinary point-to-point movement without sustained target interaction."},
+        {"with": "probe", "rule_of_thumb": "Escape follows interaction as a departure. Probe is a tentative perimeter or response test and may include a retreat, but is not defined by post-interaction rapid escape."}
+      ],
+      "caveats": ["High speed alone does not establish escape. Check whether interaction preceded the departure.", "An initial or isolated frame may not contain enough context to identify the preceding interaction."]
+    }
+  ],
+  "evidence_feature_references": [
+    "approach_fraction",
+    "retreat_fraction",
+    "approach_then_retreat_score",
+    "bearing_sweep",
+    "bearing_reversal_count",
+    "radial_velocity_terminal",
+    "range_trend",
+    "approach_to_close_bin_score",
+    "shape_path_efficiency_xy",
+    "shape_loop_closure_score",
+    "shape_angle_coverage_score",
+    "shape_radius_stability_score",
+    "shape_hover_ratio",
+    "shape_terminal_linearity_score",
+    "shape_terminal_speed_ratio"
+  ],
+  "citation": {
+    "benchmark": "AeroIntent: A Synchronized Multimodal Benchmark for UAV Mission Intent Recognition",
+    "local_reference": "../BEHAVIOR_PROCESSOR.md"
+  }
+}
