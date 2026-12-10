@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aerointent:semantic-library:intent-taxonomy-schema:0.1.0",
+  "title": "AeroIntent UAV Intent Taxonomy",
+  "type": "object",
+  "required": ["name", "version", "language", "source", "label_policy", "intents"],
+  "properties": {
+    "name": {"type": "string"},
+    "version": {"type": "string", "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$"},
+    "language": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "source": {"type": "object"},
+    "label_policy": {"type": "object"},
+    "intents": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "definition", "representative_behaviors", "evidence_cues", "distinctions"],
+        "properties": {
+          "id": {"enum": ["transit", "reconnaissance", "probe", "strike", "escape"]},
+          "name": {"type": "object", "required": ["en", "zh-CN"]},
+          "definition": {"type": "object", "required": ["en", "zh-CN"]},
+          "representative_behaviors": {"type": "array", "items": {"type": "string"}},
+          "evidence_cues": {"type": "array", "items": {"type": "object"}},
+          "distinctions": {"type": "array", "items": {"type": "object"}},
+          "caveats": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}
