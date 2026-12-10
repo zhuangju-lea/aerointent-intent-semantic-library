@@ -129,6 +129,9 @@
   ],
   "citation": {
     "benchmark": "AeroIntent: A Synchronized Multimodal Benchmark for UAV Mission Intent Recognition",
-    "local_reference": "../BEHAVIOR_PROCESSOR.md"
+    "source_documents": [
+      "AeroIntent benchmark README",
+      "AeroIntent BEHAVIOR_PROCESSOR feature documentation"
+    ]
   }
 }
